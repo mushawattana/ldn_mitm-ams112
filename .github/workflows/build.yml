@@ -21,23 +21,21 @@ jobs:
       - name: Setup ccache
         uses: hendrikmuhs/ccache-action@v1.2
 
-      - name: Build
-        id: build
-        run: make -j8 PREFIX="ccache aarch64-none-elf-"
-        continue-on-error: true
-
-      - name: Install libnx master & Retry build
-        id: retry
-        if: ${{ steps.build.outcome == 'failure' }}
+      - name: Install known-good libnx (b156b47) before building
         run: |
           pushd /tmp
-          git clone --depth 1 https://github.com/switchbrew/libnx
+          git init libnx
           cd libnx
+          git remote add origin https://github.com/switchbrew/libnx.git
+          git fetch --depth 1 origin b156b4774fb2df7b93402169509266da7547fc4c
+          git checkout FETCH_HEAD
           make -j8 PREFIX="ccache aarch64-none-elf-"
           make install
           popd
           ccache -C
-          make -j8 PREFIX="ccache aarch64-none-elf-"
+
+      - name: Build
+        run: make -j8 PREFIX="ccache aarch64-none-elf-"
 
       - name: Upload built files
         uses: actions/upload-artifact@v7
