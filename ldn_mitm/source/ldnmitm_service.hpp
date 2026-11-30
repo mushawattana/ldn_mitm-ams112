@@ -19,6 +19,10 @@ namespace ams::mitm::ldn {
             
             static bool ShouldMitm(const sm::MitmProcessInfo &client_info) {
                 LogFormat("should_mitm pid: %" PRIu64 " tid: %" PRIx64, client_info.process_id, client_info.program_id);
+                /* Exclude system HID service (0100000000000013) to prevent 0x10801 crash on HOS 22.5.0+ / 23.x. */
+                if (client_info.program_id.value == 0x0100000000000013ULL) {
+                    return false;
+                }
                 return true;
             }
         // protected:
